@@ -201,25 +201,40 @@ A single Mimir datasource per environment replaces the per-namespace Prometheus 
 
 ### Description
 
-Update the shared Alloy Helm values to enable OTLP trace receiving (so instrumented services can push traces to Tempo) and Mimir remote-write (so Alloy forwards scraped metrics to Mimir). This is a small diff to the existing shared values file — the same pattern used for Loki log routing.
+Update the shared Alloy Helm values to enable the OTLP receiver for traces and application metrics, and wire routing to the correct Tempo and Mimir instances per namespace. The OTLP receiver handles both signals on the same port (4317 gRPC / 4318 HTTP). Logs are intentionally **not** wired to the OTLP pipeline — logs continue to flow via the existing `loki.source.kubernetes` stdout scraping → Loki path.
 
 ### Requirements
 
-- Enable `otlp.receiver` in Alloy config (gRPC on port 4317, HTTP on port 4318)
-- Add `prometheus.remote_write` blocks pointing to the appropriate Mimir instance per namespace (dev → Mimir dev, test → Mimir test, prod → Mimir prod)
-- Route received OTLP traces to the appropriate Tempo instance per namespace
+- Enable OTLP receiver in Alloy config (gRPC on port 4317, HTTP on port 4318)
+- Route OTLP **traces** → correct Tempo instance per namespace (dev → Tempo dev, test → Tempo test, prod → Tempo prod)
+- Route OTLP **metrics** → correct Mimir instance per namespace via remote-write
+- Log signal intentionally not wired to OTLP — existing stdout scraping pipeline unchanged
 - Verify no disruption to existing Loki log forwarding
+
+Signal routing pattern:
+
+```alloy
+otelcol.receiver.otlp "default" {
+  grpc { endpoint = "0.0.0.0:4317" }
+  http { endpoint = "0.0.0.0:4318" }
+  output {
+    traces  = [otelcol.exporter.otlp.tempo.input]
+    metrics = [otelcol.exporter.prometheusremotewrite.mimir.input]
+    # logs intentionally omitted — handled by stdout scraping
+  }
+}
+```
 
 ### Expected Outcome
 
-Alloy accepts OTLP pushes from instrumented services and routes traces to the correct Tempo instance. Scraped metrics are remote-written to the correct Mimir instance per environment.
+Alloy accepts OTLP pushes and routes traces to the correct Tempo instance and application metrics to the correct Mimir instance per environment. The existing log collection pipeline is unaffected.
 
 ### Acceptance Criteria
 
 - [ ] Alloy config diff reviewed and merged
 - [ ] ArgoCD syncs the updated Alloy config to all namespaces without errors
-- [ ] A test OTLP push to `http://alloy:4317` in each namespace results in a trace visible in the matching Tempo datasource
-- [ ] Mimir receives metrics from Alloy in each environment (verify via Mimir query)
+- [ ] A test OTLP push to `http://alloy:4317` results in a trace visible in the matching Tempo datasource
+- [ ] OTLP metrics from the same push appear in Mimir (verify `http.server.request.duration` or equivalent RED metric)
 - [ ] Loki log forwarding unaffected
 
 ---

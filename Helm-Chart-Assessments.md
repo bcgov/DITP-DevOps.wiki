@@ -1,5 +1,3 @@
-# Helm Chart Assessments
-
 Structured assessment of each service's Helm chart, identifying the exact changes needed to support OTel, Pyroscope, and Faro configuration injection.
 
 **Status:** In progress — Helm chart assessment prompt under development.

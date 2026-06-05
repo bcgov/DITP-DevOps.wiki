@@ -1,5 +1,3 @@
-# Phase 4 — Advanced Instrumentation
-
 Custom spans, DIDComm context propagation, wallet/cryptographic operation tracing. No timeline — implemented opportunistically, per service, when a specific operational or performance question warrants deeper visibility than auto-instrumentation provides.
 
 Phase 4 issues are created on-demand when a concrete need is identified.
@@ -84,13 +82,13 @@ tracer = trace.get_tracer("acapy_agent.transport")
 async def send_outbound_message(self, context, message, endpoint):
     with tracer.start_as_current_span("transport.outbound") as span:
         span.set_attribute("endpoint", endpoint.uri if endpoint else "unknown")
-        
+
         # Inject W3C trace context into DIDComm message decorator
         trace_headers = {}
         inject(trace_headers)
         if trace_headers:
             message.set_decorator("~trace", trace_headers)
-        
+
         await self._outbound_transport.handle_message(context, message, endpoint)
 ```
 
@@ -103,7 +101,7 @@ async def receive_inbound_message(self, message_body, transport_type):
     # Extract trace context from DIDComm decorator if present
     trace_decorator = message_body.get("~trace", {})
     ctx = extract(trace_decorator) if trace_decorator else None
-    
+
     with tracer.start_as_current_span("transport.inbound", context=ctx) as span:
         span.set_attribute("transport", transport_type)
         await self.queue_message(message_body)

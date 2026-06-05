@@ -1,5 +1,3 @@
-# Architecture & Infrastructure
-
 ## Existing Stack (Already Deployed via ArgoCD)
 
 | Component | Details |

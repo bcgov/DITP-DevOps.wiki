@@ -1,8 +1,6 @@
-# Phase 3 — Service Onboarding
-
 OTel auto-instrumentation for all 8 services. Each service has two issues: **code changes** (instrumentation library setup) and **Helm chart changes** (environment variable injection). Services are independent and can be done in any order.
 
-**Total estimated effort:** ~25h across all 8 services  
+**Total estimated effort:** ~25h across all 8 services
 **Recommended starting points:** `acapy-agent` and `traction`
 
 For detailed per-service technical specs see `report/index.html` → Repository Telemetry Assessments.
@@ -12,7 +10,7 @@ For detailed per-service technical specs see `report/index.html` → Repository 
 ## acapy-agent
 
 ### Issue: acapy-agent — OTel Instrumentation (Code)
-**Labels:** `phase-2` `instrumentation` `python` `acapy`  
+**Labels:** `phase-2` `instrumentation` `python` `acapy`
 **Estimated Effort:** ~2.5h
 
 **Description:** Add OpenTelemetry auto-instrumentation to acapy-agent to enable distributed tracing for HTTP endpoints and PostgreSQL queries.
@@ -30,7 +28,7 @@ For detailed per-service technical specs see `report/index.html` → Repository 
 - [ ] No regression in existing test suite
 
 ### Issue: acapy-agent — Helm Chart Updates
-**Labels:** `phase-2` `helm` `acapy`  
+**Labels:** `phase-2` `helm` `acapy`
 **Estimated Effort:** ~30min
 
 **Description:** Inject OTel environment variables into the acapy-agent deployment via Helm chart.
@@ -49,7 +47,7 @@ For detailed per-service technical specs see `report/index.html` → Repository 
 ## acapy-vc-authn-oidc
 
 ### Issue: acapy-vc-authn-oidc — OTel Instrumentation (Code)
-**Labels:** `phase-2` `instrumentation` `python` `vc-authn`  
+**Labels:** `phase-2` `instrumentation` `python` `vc-authn`
 **Estimated Effort:** ~2h
 
 **Description:** Add OTel auto-instrumentation to the FastAPI backend with MongoDB and Redis driver tracing.
@@ -65,7 +63,7 @@ For detailed per-service technical specs see `report/index.html` → Repository 
 - [ ] No regression in existing test suite
 
 ### Issue: acapy-vc-authn-oidc — Helm Chart Updates
-**Labels:** `phase-2` `helm` `vc-authn`  
+**Labels:** `phase-2` `helm` `vc-authn`
 **Estimated Effort:** ~30min
 
 **Description:** Inject `OTEL_SERVICE_NAME` and `OTEL_EXPORTER_OTLP_ENDPOINT` into the deployment.
@@ -79,7 +77,7 @@ For detailed per-service technical specs see `report/index.html` → Repository 
 ## traction
 
 ### Issue: traction — OTel Instrumentation (Code)
-**Labels:** `phase-2` `instrumentation` `nodejs` `python` `traction`  
+**Labels:** `phase-2` `instrumentation` `nodejs` `python` `traction`
 **Estimated Effort:** ~3h
 
 **Description:** Add OTel instrumentation to both the tenant-ui (Node.js/Express) and the ACA-Py plugin (Python/aiohttp) components.
@@ -95,7 +93,7 @@ For detailed per-service technical specs see `report/index.html` → Repository 
 - [ ] No regression in existing test suite
 
 ### Issue: traction — Helm Chart Updates
-**Labels:** `phase-2` `helm` `traction`  
+**Labels:** `phase-2` `helm` `traction`
 **Estimated Effort:** ~30min
 
 **Description:** Inject OTel env vars into both the tenant-ui and ACA-Py plugin deployments.
@@ -113,7 +111,7 @@ For detailed per-service technical specs see `report/index.html` → Repository 
 ## acapy-endorser-service
 
 ### Issue: acapy-endorser-service — OTel Instrumentation (Code)
-**Labels:** `phase-2` `instrumentation` `python` `endorser`  
+**Labels:** `phase-2` `instrumentation` `python` `endorser`
 **Estimated Effort:** ~2h
 
 **Description:** Add OTel auto-instrumentation to the FastAPI endorser service with asyncpg and SQLAlchemy tracing.
@@ -128,7 +126,7 @@ For detailed per-service technical specs see `report/index.html` → Repository 
 - [ ] No regression in existing test suite
 
 ### Issue: acapy-endorser-service — Helm Chart Updates
-**Labels:** `phase-2` `helm` `endorser`  
+**Labels:** `phase-2` `helm` `endorser`
 **Estimated Effort:** ~30min
 
 **Description:** Inject `OTEL_SERVICE_NAME` and `OTEL_EXPORTER_OTLP_ENDPOINT` into the endorser deployment.
@@ -142,7 +140,7 @@ For detailed per-service technical specs see `report/index.html` → Repository 
 ## didwebvh-server-py
 
 ### Issue: didwebvh-server-py — OTel Instrumentation (Code)
-**Labels:** `phase-2` `instrumentation` `python` `didwebvh`  
+**Labels:** `phase-2` `instrumentation` `python` `didwebvh`
 **Estimated Effort:** ~5h
 
 **Description:** Add OTel auto-instrumentation to the didwebvh FastAPI server including centralized OTel init and SQLAlchemy database tracing.
@@ -161,7 +159,7 @@ For detailed per-service technical specs see `report/index.html` → Repository 
 - [ ] No regression in existing test suite
 
 ### Issue: didwebvh-server-py — Helm Chart Updates
-**Labels:** `phase-2` `helm` `didwebvh`  
+**Labels:** `phase-2` `helm` `didwebvh`
 **Estimated Effort:** ~30min
 
 **Description:** Inject OTel env vars into the didwebvh-server-py deployment.
@@ -178,7 +176,7 @@ For detailed per-service technical specs see `report/index.html` → Repository 
 ## credo-ts
 
 ### Issue: credo-ts — OTel Instrumentation (Code)
-**Labels:** `phase-2` `instrumentation` `typescript` `credo`  
+**Labels:** `phase-2` `instrumentation` `typescript` `credo`
 **Estimated Effort:** ~2h
 
 **Description:** Add OTel instrumentation via a preloader bootstrap wrapper for the credo-ts library and its consuming services.
@@ -197,7 +195,7 @@ For detailed per-service technical specs see `report/index.html` → Repository 
 - [ ] No regression in existing test suite
 
 ### Issue: credo-ts consuming service — Helm Chart Updates
-**Labels:** `phase-2` `helm` `credo`  
+**Labels:** `phase-2` `helm` `credo`
 **Estimated Effort:** ~30min
 
 **Description:** Inject OTel env vars into the consuming service's deployment (credo-ts is a library; env vars go on the host service chart).
@@ -214,7 +212,7 @@ For detailed per-service technical specs see `report/index.html` → Repository 
 ## didcomm-mediator-credo
 
 ### Issue: didcomm-mediator-credo — OTel Instrumentation (Code)
-**Labels:** `phase-2` `instrumentation` `typescript` `mediator`  
+**Labels:** `phase-2` `instrumentation` `typescript` `mediator`
 **Estimated Effort:** ~2.5h
 
 **Description:** Resolve the existing Dockerfile OTel exporter build issue and add OTel instrumentation via a preloader file.
@@ -230,7 +228,7 @@ For detailed per-service technical specs see `report/index.html` → Repository 
 - [ ] No regression in existing behaviour
 
 ### Issue: didcomm-mediator-credo — Helm Chart Updates
-**Labels:** `phase-2` `helm` `mediator`  
+**Labels:** `phase-2` `helm` `mediator`
 **Estimated Effort:** ~30min
 
 **Description:** Inject OTel env vars into the mediator deployment.
@@ -247,7 +245,7 @@ For detailed per-service technical specs see `report/index.html` → Repository 
 ## bc-wallet-demo
 
 ### Issue: bc-wallet-demo — OTel Instrumentation (Code)
-**Labels:** `phase-2` `instrumentation` `typescript` `bc-wallet`  
+**Labels:** `phase-2` `instrumentation` `typescript` `bc-wallet`
 **Estimated Effort:** ~6h
 
 **Description:** Add OTel auto-instrumentation to the bc-wallet-demo server with MongoDB/Mongoose database tracing.
@@ -263,7 +261,7 @@ For detailed per-service technical specs see `report/index.html` → Repository 
 - [ ] No regression in existing test suite
 
 ### Issue: bc-wallet-demo — Helm Chart Updates
-**Labels:** `phase-2` `helm` `bc-wallet`  
+**Labels:** `phase-2` `helm` `bc-wallet`
 **Estimated Effort:** ~30min
 
 **Description:** Inject OTel env vars into the bc-wallet-demo server deployment.

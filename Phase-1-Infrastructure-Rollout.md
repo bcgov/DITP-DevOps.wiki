@@ -1,15 +1,13 @@
-# Phase 1 — Infrastructure Rollout
-
 Deploy the new telemetry backends following the same ArgoCD + Helm pattern established for Loki. This is a one-time cost and unblocks all service onboarding.
 
-**Total estimated effort:** ~2–2.5 days  
+**Total estimated effort:** ~2–2.5 days
 **Prerequisite for:** Phase 2 — Service Onboarding
 
 ---
 
 ## Issue: Deploy Grafana Tempo
 
-**Labels:** `phase-1` `infrastructure` `tracing`  
+**Labels:** `phase-1` `infrastructure` `tracing`
 **Estimated Effort:** ~1 day
 
 ### Description
@@ -34,7 +32,7 @@ Grafana shows a working Tempo datasource. A test trace (e.g. from a manually ins
 
 ## Issue: Deploy Grafana Mimir
 
-**Labels:** `phase-1` `infrastructure` `metrics`  
+**Labels:** `phase-1` `infrastructure` `metrics`
 **Estimated Effort:** ~1 day
 
 ### Description
@@ -61,7 +59,7 @@ Grafana shows a single Mimir datasource. Metrics from all namespaces are queryab
 
 ## Issue: Update Alloy Configuration
 
-**Labels:** `phase-1` `infrastructure` `alloy`  
+**Labels:** `phase-1` `infrastructure` `alloy`
 **Estimated Effort:** ~2–3h
 
 ### Description
@@ -87,7 +85,7 @@ Alloy accepts OTLP pushes from instrumented services and forwards traces to Temp
 
 ## Issue: Import Grafana Dashboards
 
-**Labels:** `phase-1` `infrastructure` `dashboards`  
+**Labels:** `phase-1` `infrastructure` `dashboards`
 **Estimated Effort:** ~½ day
 
 ### Description

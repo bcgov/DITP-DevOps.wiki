@@ -1,10 +1,8 @@
-# Phase 4 — Profiling & RUM
-
 Each service is an independent unit of work. Pyroscope applies to all 8 services. Faro applies to the 5 services with browser-facing frontends.
 
 Each service has separate issues for code changes and Helm chart changes.
 
-**Total estimated effort:** ~26h  
+**Total estimated effort:** ~26h
 **Prerequisite:** Phase 2 infrastructure (Pyroscope backend deployed)
 
 ---
@@ -14,7 +12,7 @@ Each service has separate issues for code changes and Helm chart changes.
 ## acapy-agent
 
 ### Issue: acapy-agent — Pyroscope Profiling (Code)
-**Labels:** `phase-3` `profiling` `python` `acapy`  
+**Labels:** `phase-3` `profiling` `python` `acapy`
 **Estimated Effort:** ~1h
 
 **Description:** Add `pyroscope-io` to continuously profile CPU and memory usage in acapy-agent.
@@ -29,7 +27,7 @@ Each service has separate issues for code changes and Helm chart changes.
 - [ ] No measurable performance regression
 
 ### Issue: acapy-agent — Pyroscope Helm Chart Updates
-**Labels:** `phase-3` `helm` `profiling` `acapy`  
+**Labels:** `phase-3` `helm` `profiling` `acapy`
 **Estimated Effort:** ~15min
 
 **Description:** Add `PYROSCOPE_SERVER_ADDRESS` to the acapy-agent deployment.
@@ -43,7 +41,7 @@ Each service has separate issues for code changes and Helm chart changes.
 ## acapy-vc-authn-oidc
 
 ### Issue: acapy-vc-authn-oidc — Pyroscope Profiling (Code)
-**Labels:** `phase-3` `profiling` `python` `vc-authn`  
+**Labels:** `phase-3` `profiling` `python` `vc-authn`
 **Estimated Effort:** ~1h
 
 **Requirements:** Add `pyroscope-io`; configure in FastAPI startup before the app begins serving requests.
@@ -53,7 +51,7 @@ Each service has separate issues for code changes and Helm chart changes.
 - [ ] No measurable performance regression
 
 ### Issue: acapy-vc-authn-oidc — Pyroscope Helm Chart Updates
-**Labels:** `phase-3` `helm` `profiling` `vc-authn`  
+**Labels:** `phase-3` `helm` `profiling` `vc-authn`
 **Estimated Effort:** ~15min
 
 **Acceptance Criteria:**
@@ -64,7 +62,7 @@ Each service has separate issues for code changes and Helm chart changes.
 ## traction
 
 ### Issue: traction — Pyroscope Profiling (Code)
-**Labels:** `phase-3` `profiling` `nodejs` `python` `traction`  
+**Labels:** `phase-3` `profiling` `nodejs` `python` `traction`
 **Estimated Effort:** ~2h
 
 **Requirements:**
@@ -76,7 +74,7 @@ Each service has separate issues for code changes and Helm chart changes.
 - [ ] No measurable performance regression in either component
 
 ### Issue: traction — Pyroscope Helm Chart Updates
-**Labels:** `phase-3` `helm` `profiling` `traction`  
+**Labels:** `phase-3` `helm` `profiling` `traction`
 **Estimated Effort:** ~15min
 
 **Requirements:** Add `PYROSCOPE_SERVER_ADDRESS` to both tenant-ui and ACA-Py deployments.
@@ -89,7 +87,7 @@ Each service has separate issues for code changes and Helm chart changes.
 ## acapy-endorser-service
 
 ### Issue: acapy-endorser-service — Pyroscope Profiling (Code)
-**Labels:** `phase-3` `profiling` `python` `endorser`  
+**Labels:** `phase-3` `profiling` `python` `endorser`
 **Estimated Effort:** ~1h
 
 **Requirements:** Add `pyroscope-io`; configure via `pyroscope.configure()` early in `main.py` using env vars.
@@ -98,7 +96,7 @@ Each service has separate issues for code changes and Helm chart changes.
 - [ ] Profiling data for `acapy-endorser-service` visible in Pyroscope
 
 ### Issue: acapy-endorser-service — Pyroscope Helm Chart Updates
-**Labels:** `phase-3` `helm` `profiling` `endorser`  
+**Labels:** `phase-3` `helm` `profiling` `endorser`
 **Estimated Effort:** ~15min
 
 **Acceptance Criteria:**
@@ -109,7 +107,7 @@ Each service has separate issues for code changes and Helm chart changes.
 ## didwebvh-server-py
 
 ### Issue: didwebvh-server-py — Pyroscope Profiling (Code)
-**Labels:** `phase-3` `profiling` `python` `didwebvh`  
+**Labels:** `phase-3` `profiling` `python` `didwebvh`
 **Estimated Effort:** ~1h
 
 **Requirements:** Add `pyroscope-io` to `server/pyproject.toml`; configure in `server/main.py` before `uvicorn.run`.
@@ -118,7 +116,7 @@ Each service has separate issues for code changes and Helm chart changes.
 - [ ] Profiling data for `didwebvh-server` visible in Pyroscope
 
 ### Issue: didwebvh-server-py — Pyroscope Helm Chart Updates
-**Labels:** `phase-3` `helm` `profiling` `didwebvh`  
+**Labels:** `phase-3` `helm` `profiling` `didwebvh`
 **Estimated Effort:** ~15min
 
 **Acceptance Criteria:**
@@ -129,7 +127,7 @@ Each service has separate issues for code changes and Helm chart changes.
 ## credo-ts
 
 ### Issue: credo-ts — Pyroscope Profiling (Code)
-**Labels:** `phase-3` `profiling` `typescript` `credo`  
+**Labels:** `phase-3` `profiling` `typescript` `credo`
 **Estimated Effort:** ~1h
 
 **Requirements:** Add `@pyroscope/nodejs`; initialize early in the SDK wrapper before the OTel SDK setup using env vars.
@@ -138,7 +136,7 @@ Each service has separate issues for code changes and Helm chart changes.
 - [ ] Profiling data for `credo-agent` visible in Pyroscope
 
 ### Issue: credo-ts consuming service — Pyroscope Helm Chart Updates
-**Labels:** `phase-3` `helm` `profiling` `credo`  
+**Labels:** `phase-3` `helm` `profiling` `credo`
 **Estimated Effort:** ~15min
 
 **Acceptance Criteria:**
@@ -149,7 +147,7 @@ Each service has separate issues for code changes and Helm chart changes.
 ## didcomm-mediator-credo
 
 ### Issue: didcomm-mediator-credo — Pyroscope Profiling (Code)
-**Labels:** `phase-3` `profiling` `typescript` `mediator`  
+**Labels:** `phase-3` `profiling` `typescript` `mediator`
 **Estimated Effort:** ~1h
 
 **Requirements:** Add `@grafana/pyroscope-nodejs`; call `Pyroscope.init()` and `Pyroscope.start()` in `apps/mediator/instrumentation.js` before OTel SDK initialization.
@@ -158,7 +156,7 @@ Each service has separate issues for code changes and Helm chart changes.
 - [ ] Profiling data for `didcomm-mediator-credo` visible in Pyroscope
 
 ### Issue: didcomm-mediator-credo — Pyroscope Helm Chart Updates
-**Labels:** `phase-3` `helm` `profiling` `mediator`  
+**Labels:** `phase-3` `helm` `profiling` `mediator`
 **Estimated Effort:** ~15min
 
 **Acceptance Criteria:**
@@ -169,7 +167,7 @@ Each service has separate issues for code changes and Helm chart changes.
 ## bc-wallet-demo
 
 ### Issue: bc-wallet-demo — Pyroscope Profiling (Code)
-**Labels:** `phase-3` `profiling` `typescript` `bc-wallet`  
+**Labels:** `phase-3` `profiling` `typescript` `bc-wallet`
 **Estimated Effort:** ~2h
 
 **Requirements:** Add `@pyroscope/nodejs` to server workspace; initialize via `Pyroscope.init({ serverAddress, appName })` in `server/src/index.ts` at startup.
@@ -178,7 +176,7 @@ Each service has separate issues for code changes and Helm chart changes.
 - [ ] Profiling data for `bc-wallet-demo-server` visible in Pyroscope
 
 ### Issue: bc-wallet-demo — Pyroscope Helm Chart Updates
-**Labels:** `phase-3` `helm` `profiling` `bc-wallet`  
+**Labels:** `phase-3` `helm` `profiling` `bc-wallet`
 **Estimated Effort:** ~15min
 
 **Acceptance Criteria:**
@@ -197,7 +195,7 @@ Each service requires a backend proxy route (code) and opt-in Helm chart values.
 ## traction
 
 ### Issue: traction — Faro RUM (Code)
-**Labels:** `phase-3` `faro` `rum` `nodejs` `traction`  
+**Labels:** `phase-3` `faro` `rum` `nodejs` `traction`
 **Estimated Effort:** ~3h
 
 **Requirements:**
@@ -211,7 +209,7 @@ Each service requires a backend proxy route (code) and opt-in Helm chart values.
 - [ ] Proxy route forwards correctly without CORS errors in browser console
 
 ### Issue: traction — Faro Helm Chart Updates
-**Labels:** `phase-3` `helm` `faro` `traction`  
+**Labels:** `phase-3` `helm` `faro` `traction`
 **Estimated Effort:** ~30min
 
 **Requirements:** Add `faro.enabled`, `faro.proxy.enabled`, `faro.proxy.upstreamUrl`, `faro.collectorUrl` to chart values for both tenant-ui and ACA-Py deployments.
@@ -226,7 +224,7 @@ Each service requires a backend proxy route (code) and opt-in Helm chart values.
 ## acapy-vc-authn-oidc
 
 ### Issue: acapy-vc-authn-oidc — Faro RUM (Code)
-**Labels:** `phase-3` `faro` `rum` `python` `vc-authn`  
+**Labels:** `phase-3` `faro` `rum` `python` `vc-authn`
 **Estimated Effort:** ~4h
 
 **Requirements:**
@@ -240,7 +238,7 @@ Each service requires a backend proxy route (code) and opt-in Helm chart values.
 - [ ] No CORS errors in browser console
 
 ### Issue: acapy-vc-authn-oidc — Faro Helm Chart Updates
-**Labels:** `phase-3` `helm` `faro` `vc-authn`  
+**Labels:** `phase-3` `helm` `faro` `vc-authn`
 **Estimated Effort:** ~30min
 
 **Requirements:** Add `faro.enabled`, `faro.proxy.enabled`, `faro.proxy.upstreamUrl`, `faro.collectorUrl` to chart values.
@@ -254,7 +252,7 @@ Each service requires a backend proxy route (code) and opt-in Helm chart values.
 ## didwebvh-server-py
 
 ### Issue: didwebvh-server-py — Faro RUM (Code)
-**Labels:** `phase-3` `faro` `rum` `python` `didwebvh`  
+**Labels:** `phase-3` `faro` `rum` `python` `didwebvh`
 **Estimated Effort:** ~2h
 
 **Requirements:**
@@ -267,7 +265,7 @@ Each service requires a backend proxy route (code) and opt-in Helm chart values.
 - [ ] Proxy route forwards without CORS errors
 
 ### Issue: didwebvh-server-py — Faro Helm Chart Updates
-**Labels:** `phase-3` `helm` `faro` `didwebvh`  
+**Labels:** `phase-3` `helm` `faro` `didwebvh`
 **Estimated Effort:** ~30min
 
 **Requirements:** Add `faro.enabled`, `faro.proxy.enabled`, `faro.proxy.upstreamUrl`, `faro.collectorUrl` to chart values.
@@ -280,7 +278,7 @@ Each service requires a backend proxy route (code) and opt-in Helm chart values.
 ## credo-ts
 
 ### Issue: credo-ts — Faro RUM (Code)
-**Labels:** `phase-3` `faro` `rum` `typescript` `credo`  
+**Labels:** `phase-3` `faro` `rum` `typescript` `credo`
 **Estimated Effort:** ~5h
 
 **Requirements:**
@@ -294,7 +292,7 @@ Each service requires a backend proxy route (code) and opt-in Helm chart values.
 - [ ] Browser traces appear in Tempo
 
 ### Issue: credo-ts consuming service — Faro Helm Chart Updates
-**Labels:** `phase-3` `helm` `faro` `credo`  
+**Labels:** `phase-3` `helm` `faro` `credo`
 **Estimated Effort:** ~30min
 
 **Requirements:** Add `faro.*` values to the consuming service's Helm chart.
@@ -307,7 +305,7 @@ Each service requires a backend proxy route (code) and opt-in Helm chart values.
 ## bc-wallet-demo
 
 ### Issue: bc-wallet-demo — Faro RUM (Code)
-**Labels:** `phase-3` `faro` `rum` `typescript` `bc-wallet`  
+**Labels:** `phase-3` `faro` `rum` `typescript` `bc-wallet`
 **Estimated Effort:** ~4h
 
 **Requirements:**
@@ -321,7 +319,7 @@ Each service requires a backend proxy route (code) and opt-in Helm chart values.
 - [ ] No CORS errors in browser console
 
 ### Issue: bc-wallet-demo — Faro Helm Chart Updates
-**Labels:** `phase-3` `helm` `faro` `bc-wallet`  
+**Labels:** `phase-3` `helm` `faro` `bc-wallet`
 **Estimated Effort:** ~30min
 
 **Requirements:** Add `faro.enabled`, `faro.proxy.enabled`, `faro.proxy.upstreamUrl`, `faro.collectorUrl` (injected as build-time args or `public/config.json`) for the frontend build.

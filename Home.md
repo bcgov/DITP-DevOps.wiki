@@ -4,8 +4,6 @@ Implementation wiki for the DITP observability spike ([issue #330](https://githu
 
 Covers infrastructure requirements, per-service instrumentation plans, and Helm chart changes for adding distributed tracing, metrics, profiling, and frontend monitoring across sovereign OpenShift services.
 
-**Full technical report:** `report/index.html` (open locally in a browser).
-
 ---
 
 ## Phase Overview
@@ -21,12 +19,12 @@ Covers infrastructure requirements, per-service instrumentation plans, and Helm 
 
 ## Pages
 
-- [Architecture & Infrastructure](Architecture-and-Infrastructure.md)
-- [Phase 1 — Infrastructure Rollout](Phase-1-Infrastructure-Rollout.md)
-- [Phase 2 — Service Onboarding](Phase-2-Service-Onboarding.md)
-- [Phase 3 — Profiling & RUM](Phase-3-Profiling-and-RUM.md)
-- [Phase 4 — Advanced Instrumentation](Phase-4-Advanced-Instrumentation.md)
-- [Helm Chart Assessments](Helm-Chart-Assessments.md)
+- [Architecture & Infrastructure](Architecture-and-Infrastructure)
+- [Phase 1 — Infrastructure Rollout](Phase-1-Infrastructure-Rollout)
+- [Phase 2 — Service Onboarding](Phase-2-Service-Onboarding)
+- [Phase 3 — Profiling & RUM](Phase-3-Profiling-and-RUM)
+- [Phase 4 — Advanced Instrumentation](Phase-4-Advanced-Instrumentation)
+- [Helm Chart Assessments](Helm-Chart-Assessments)
 
 ---
 

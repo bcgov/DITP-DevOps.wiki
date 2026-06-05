@@ -190,7 +190,7 @@ Each service has separate issues for code changes and Helm chart changes.
 
 Applies to: traction, acapy-vc-authn-oidc, didwebvh-server-py, credo-ts, bc-wallet-demo.
 
-Each service requires a backend proxy route (code) and opt-in Helm chart values. See [Architecture & Infrastructure](Architecture-and-Infrastructure.md) for the Faro collection pattern and Helm values design.
+Each service requires a backend proxy route (code) and opt-in Helm chart values. See [Architecture & Infrastructure](Architecture-and-Infrastructure) for the Faro collection pattern and Helm values design.
 
 ---
 

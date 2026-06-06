@@ -126,144 +126,30 @@ Dev and test fit within existing quotas with comfortable headroom. Prod requires
 
 ## Issue: Deploy Grafana Tempo
 
-**Labels:** `phase-1` `infrastructure` `tracing`
 **Estimated Effort:** ~1.5 days
 
-### Description
-
-Deploy Grafana Tempo as the distributed trace storage backend across all three environments. Tempo is the core requirement for end-to-end request visibility — without it, no traces from instrumented services can be stored or queried.
-
-### Requirements
-
-- ArgoCD ApplicationSet (or three Applications) for Tempo following the same pattern as Loki
-- `grafana-community/tempo` for dev and test; `grafana-community/tempo-distributed` for prod
-- SeaweedFS buckets created per the naming convention above
-- Tempo configured to use SeaweedFS S3 gateway as object storage backend
-- Resource policy applied (no CPU limits; memory limits on ingesters and store-gateways only)
-- Grafana datasources added: `Tempo (dev)`, `Tempo (test)`, `Tempo (prod)`
-
-### Prod replica baseline
-
-distributor×2, ingester×3 (RF=2), querier×2, query-frontend×2, compactor×1, store-gateway×2
-
-### Expected Outcome
-
-All three Grafana Tempo datasources are functional. A test trace (e.g. from a manually instrumented script or `telemetrygen`) is queryable in the Explore view for each environment.
-
-### Acceptance Criteria
-
-- [ ] ArgoCD Application(s) for Tempo are healthy and synced in all three namespaces
-- [ ] `dts-traces-{dev,test,prod}-blocks` buckets exist in the appropriate SeaweedFS instance
-- [ ] Tempo is storing trace data to SeaweedFS (verify via bucket contents after test trace)
-- [ ] `Tempo (dev)`, `Tempo (test)`, `Tempo (prod)` datasources configured in Grafana and returning results
-- [ ] No CPU limits set; memory limits applied to ingesters and store-gateways only
+https://github.com/bcgov/DITP-DevOps/issues/331
 
 ---
 
 ## Issue: Deploy Grafana Mimir
 
-**Labels:** `phase-1` `infrastructure` `metrics`
 **Estimated Effort:** ~1.5 days
 
-### Description
-
-Deploy Grafana Mimir as a unified long-term metrics backend across all three environments. Mimir consolidates the current pattern of one Grafana datasource per namespace into a single queryable backend, enables OTel Exemplars (trace IDs embedded in metric datapoints linking directly to Tempo), and supports cross-namespace alerting rules written once.
-
-### Requirements
-
-- ArgoCD ApplicationSet (or three Applications) for `mimir-distributed` with environment-specific values
-- Dev and test: all component replicas set to 1 (minimal deployment)
-- Prod: HA replica counts per breakdown above; PodDisruptionBudgets enabled
-- SeaweedFS buckets created: `dts-metrics-{env}-{blocks,ruler,alertmanager}`
-- Resource policy applied (no CPU limits; memory limits on ingesters and store-gateways only)
-- Grafana datasources added: `Mimir (dev)`, `Mimir (test)`, `Mimir (prod)`
-- Alloy remote-write config pointing to Mimir (covered in Alloy config issue below)
-
-### Expected Outcome
-
-A single Mimir datasource per environment replaces the per-namespace Prometheus datasources. Metrics from all namespaces are queryable without switching datasources.
-
-### Acceptance Criteria
-
-- [ ] ArgoCD Application(s) for Mimir are healthy and synced in all three namespaces
-- [ ] `dts-metrics-{dev,test,prod}-{blocks,ruler,alertmanager}` buckets exist in the appropriate SeaweedFS instance
-- [ ] Alloy is remote-writing metrics to Mimir (verify via Mimir query returning namespace metrics)
-- [ ] `Mimir (dev)`, `Mimir (test)`, `Mimir (prod)` datasources configured in Grafana and returning results
-- [ ] No CPU limits set; memory limits applied to ingesters and store-gateways only
-- [ ] Existing per-namespace Prometheus datasources documented for deprecation
+https://github.com/bcgov/DITP-DevOps/issues/332
 
 ---
 
 ## Issue: Update Alloy Configuration
 
-**Labels:** `phase-1` `infrastructure` `alloy`
 **Estimated Effort:** ~2–3h
 
-### Description
-
-Update the shared Alloy Helm values to enable the OTLP receiver for traces and application metrics, and wire routing to the correct Tempo and Mimir instances per namespace. The OTLP receiver handles both signals on the same port (4317 gRPC / 4318 HTTP). Logs are intentionally **not** wired to the OTLP pipeline — logs continue to flow via the existing `loki.source.kubernetes` stdout scraping → Loki path.
-
-### Requirements
-
-- Enable OTLP receiver in Alloy config (gRPC on port 4317, HTTP on port 4318)
-- Route OTLP **traces** → correct Tempo instance per namespace (dev → Tempo dev, test → Tempo test, prod → Tempo prod)
-- Route OTLP **metrics** → correct Mimir instance per namespace via remote-write
-- Log signal intentionally not wired to OTLP — existing stdout scraping pipeline unchanged
-- Verify no disruption to existing Loki log forwarding
-
-Signal routing pattern:
-
-```alloy
-otelcol.receiver.otlp "default" {
-  grpc { endpoint = "0.0.0.0:4317" }
-  http { endpoint = "0.0.0.0:4318" }
-  output {
-    traces  = [otelcol.exporter.otlp.tempo.input]
-    metrics = [otelcol.exporter.prometheusremotewrite.mimir.input]
-    # logs intentionally omitted — handled by stdout scraping
-  }
-}
-```
-
-### Expected Outcome
-
-Alloy accepts OTLP pushes and routes traces to the correct Tempo instance and application metrics to the correct Mimir instance per environment. The existing log collection pipeline is unaffected.
-
-### Acceptance Criteria
-
-- [ ] Alloy config diff reviewed and merged
-- [ ] ArgoCD syncs the updated Alloy config to all namespaces without errors
-- [ ] A test OTLP push to `http://alloy:4317` results in a trace visible in the matching Tempo datasource
-- [ ] OTLP metrics from the same push appear in Mimir (verify `http.server.request.duration` or equivalent RED metric)
-- [ ] Loki log forwarding unaffected
+https://github.com/bcgov/DITP-DevOps/issues/333
 
 ---
 
 ## Issue: Import Grafana Dashboards
 
-**Labels:** `phase-1` `infrastructure` `dashboards`
 **Estimated Effort:** ~½ day
 
-### Description
-
-Import and configure pre-built community dashboards for the new telemetry backends. These provide immediate operational value as soon as services begin pushing traces and metrics.
-
-### Requirements
-
-- Trace explorer / service map dashboard (Tempo)
-- Service overview dashboard (RED metrics: Rate, Errors, Duration)
-- Namespace metrics overview dashboard (Mimir)
-- Dashboards parameterised by datasource variable so a single dashboard covers dev/test/prod via the environment selector
-- Light customisation to match namespace/label conventions
-
-### Expected Outcome
-
-Grafana home shows populated dashboards with trace, service, and metrics views available out of the box once services are onboarded in Phase 2.
-
-### Acceptance Criteria
-
-- [ ] Tempo trace explorer dashboard imported and functional
-- [ ] Service overview dashboard populates once at least one service is instrumented
-- [ ] Namespace metrics dashboard queries Mimir (not per-namespace Prometheus)
-- [ ] Dashboards are provisioned via config (not manually created in UI)
-- [ ] Datasource variable allows switching between dev/test/prod environments
+https://github.com/bcgov/DITP-DevOps/issues/334

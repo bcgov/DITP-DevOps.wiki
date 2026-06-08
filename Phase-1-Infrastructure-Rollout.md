@@ -1,6 +1,6 @@
 Deploy the new telemetry backends following the same ArgoCD + Helm pattern established for Loki. This is a one-time cost and unblocks all service onboarding.
 
-**Total estimated effort:** ~3.5–4 days
+**Total estimated effort:** ~4–5 days (includes stack validation in dev)
 **Prerequisite for:** Phase 2 — Service Onboarding
 
 ---
@@ -153,3 +153,19 @@ https://github.com/bcgov/DITP-DevOps/issues/333
 **Estimated Effort:** ~½ day
 
 https://github.com/bcgov/DITP-DevOps/issues/334
+
+---
+
+## Issue: Loki and SeaweedFS Self-Monitoring
+
+**Estimated Effort:** ~1 day
+
+https://github.com/bcgov/DITP-DevOps/issues/336
+
+---
+
+## Issue: Stack Validation (dev only)
+
+**Estimated Effort:** ~½-1 day
+
+https://github.com/bcgov/DITP-DevOps/issues/335

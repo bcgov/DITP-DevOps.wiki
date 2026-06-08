@@ -2,7 +2,7 @@ OTel auto-instrumentation for all 8 services, enabling distributed tracing and a
 
 Both signals — traces and metrics — are exported via the same OTLP connection to Alloy. Alloy routes traces → Tempo and metrics → Mimir. Logs are **not** exported via OTLP; they continue via stdout → Alloy scraping → Loki. OTel log correlation (trace_id injection into stdout logs) is enabled via `OTEL_PYTHON_LOG_CORRELATION=true` (Python) or the appropriate Node.js logging instrumentation.
 
-**Total estimated effort:** ~25h across all 8 services
+**Total estimated effort:** ~29h across all 8 services (includes ~½h local dev setup per service)
 **Recommended starting points:** `acapy-agent` and `traction`
 
 For detailed per-service Helm chart changes see [Helm Chart Assessments](Helm-Chart-Assessments).
@@ -10,6 +10,23 @@ For detailed per-service Helm chart changes see [Helm Chart Assessments](Helm-Ch
 ---
 
 ## acapy-agent
+
+### Issue: acapy-agent — Local Development Setup
+**Labels:** `phase-2` `local-dev` `python` `acapy`
+**Estimated Effort:** ~½h
+
+**Description:** Add the `grafana/otel-lgtm` observability stack to the local docker-compose environment so developers can validate instrumentation locally before deploying to OpenShift. See [Local Development](Local-Development) for background.
+
+**Requirements:**
+- Add `grafana/otel-lgtm` service to `docker-compose.yml` (or a separate `docker-compose.observability.yml`)
+- Add `OTEL_EXPORTER_OTLP_ENDPOINT=http://lgtm:4318`, `OTEL_SERVICE_NAME=acapy-agent`, `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`, `OTEL_TRACES_EXPORTER=otlp`, `OTEL_METRICS_EXPORTER=otlp`, `OTEL_PYTHON_LOG_CORRELATION=true` to the service container in docker-compose
+- Update README or CONTRIBUTING with local observability instructions
+
+**Acceptance Criteria:**
+- [ ] `docker compose up` starts the LGTM stack alongside the service
+- [ ] Grafana accessible at `http://localhost:3000`
+- [ ] Traces visible in Tempo after instrumentation is added and test requests are made locally
+- [ ] Developer docs updated
 
 ### Issue: acapy-agent — OTel Instrumentation (Code)
 **Labels:** `phase-2` `instrumentation` `python` `acapy`
@@ -46,6 +63,23 @@ For detailed per-service Helm chart changes see [Helm Chart Assessments](Helm-Ch
 
 ## acapy-vc-authn-oidc
 
+### Issue: acapy-vc-authn-oidc — Local Development Setup
+**Labels:** `phase-2` `local-dev` `python` `vc-authn`
+**Estimated Effort:** ~½h
+
+**Description:** Add the `grafana/otel-lgtm` observability stack to the local docker-compose environment so developers can validate instrumentation locally before deploying to OpenShift. See [Local Development](Local-Development) for background.
+
+**Requirements:**
+- Add `grafana/otel-lgtm` service to `docker-compose.yml`
+- Add `OTEL_EXPORTER_OTLP_ENDPOINT=http://lgtm:4318`, `OTEL_SERVICE_NAME=acapy-vc-authn-oidc`, `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`, `OTEL_TRACES_EXPORTER=otlp`, `OTEL_METRICS_EXPORTER=otlp`, `OTEL_PYTHON_LOG_CORRELATION=true` to the `oidc-controller` container in docker-compose
+- Update README or CONTRIBUTING with local observability instructions
+
+**Acceptance Criteria:**
+- [ ] `docker compose up` starts the LGTM stack alongside the service
+- [ ] Grafana accessible at `http://localhost:3000`
+- [ ] Traces visible in Tempo after instrumentation is added and test requests are made locally
+- [ ] Developer docs updated
+
 ### Issue: acapy-vc-authn-oidc — OTel Instrumentation (Code)
 **Labels:** `phase-2` `instrumentation` `python` `vc-authn`
 **Estimated Effort:** ~2h
@@ -78,6 +112,23 @@ For detailed per-service Helm chart changes see [Helm Chart Assessments](Helm-Ch
 ---
 
 ## traction
+
+### Issue: traction — Local Development Setup
+**Labels:** `phase-2` `local-dev` `nodejs` `python` `traction`
+**Estimated Effort:** ~½h
+
+**Description:** Add the `grafana/otel-lgtm` observability stack to the local docker-compose environment so developers can validate instrumentation locally before deploying to OpenShift. See [Local Development](Local-Development) for background.
+
+**Requirements:**
+- Add `grafana/otel-lgtm` service to `docker-compose.yml`
+- Add `OTEL_EXPORTER_OTLP_ENDPOINT=http://lgtm:4318`, `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`, `OTEL_TRACES_EXPORTER=otlp`, `OTEL_METRICS_EXPORTER=otlp` to both the `tenant-ui` and ACA-Py plugin containers; add `OTEL_PYTHON_LOG_CORRELATION=true` to the ACA-Py plugin container only
+- Update README or CONTRIBUTING with local observability instructions
+
+**Acceptance Criteria:**
+- [ ] `docker compose up` starts the LGTM stack alongside both components
+- [ ] Grafana accessible at `http://localhost:3000`
+- [ ] Traces from both tenant-ui and ACA-Py plugin visible and linked in Tempo after instrumentation is added
+- [ ] Developer docs updated
 
 ### Issue: traction — OTel Instrumentation (Code)
 **Labels:** `phase-2` `instrumentation` `nodejs` `python` `traction`
@@ -113,6 +164,23 @@ For detailed per-service Helm chart changes see [Helm Chart Assessments](Helm-Ch
 
 ## acapy-endorser-service
 
+### Issue: acapy-endorser-service — Local Development Setup
+**Labels:** `phase-2` `local-dev` `python` `endorser`
+**Estimated Effort:** ~½h
+
+**Description:** Add the `grafana/otel-lgtm` observability stack to the local docker-compose environment so developers can validate instrumentation locally before deploying to OpenShift. See [Local Development](Local-Development) for background.
+
+**Requirements:**
+- Add `grafana/otel-lgtm` service to `docker-compose.yml`
+- Add `OTEL_EXPORTER_OTLP_ENDPOINT=http://lgtm:4318`, `OTEL_SERVICE_NAME=acapy-endorser-service`, `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`, `OTEL_TRACES_EXPORTER=otlp`, `OTEL_METRICS_EXPORTER=otlp`, `OTEL_PYTHON_LOG_CORRELATION=true` to the endorser container in docker-compose
+- Update README or CONTRIBUTING with local observability instructions
+
+**Acceptance Criteria:**
+- [ ] `docker compose up` starts the LGTM stack alongside the service
+- [ ] Grafana accessible at `http://localhost:3000`
+- [ ] Traces visible in Tempo after instrumentation is added and test requests are made locally
+- [ ] Developer docs updated
+
 ### Issue: acapy-endorser-service — OTel Instrumentation (Code)
 **Labels:** `phase-2` `instrumentation` `python` `endorser`
 **Estimated Effort:** ~2h
@@ -144,6 +212,23 @@ For detailed per-service Helm chart changes see [Helm Chart Assessments](Helm-Ch
 ---
 
 ## didwebvh-server-py
+
+### Issue: didwebvh-server-py — Local Development Setup
+**Labels:** `phase-2` `local-dev` `python` `didwebvh`
+**Estimated Effort:** ~½h
+
+**Description:** Add the `grafana/otel-lgtm` observability stack to the local docker-compose environment so developers can validate instrumentation locally before deploying to OpenShift. See [Local Development](Local-Development) for background.
+
+**Requirements:**
+- Add `grafana/otel-lgtm` service to `docker-compose.yml`
+- Add `OTEL_EXPORTER_OTLP_ENDPOINT=http://lgtm:4318`, `OTEL_SERVICE_NAME=didwebvh-server-py`, `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`, `OTEL_TRACES_EXPORTER=otlp`, `OTEL_METRICS_EXPORTER=otlp`, `OTEL_PYTHON_LOG_CORRELATION=true` to the server container in docker-compose
+- Update README or CONTRIBUTING with local observability instructions
+
+**Acceptance Criteria:**
+- [ ] `docker compose up` starts the LGTM stack alongside the service
+- [ ] Grafana accessible at `http://localhost:3000`
+- [ ] Traces visible in Tempo after instrumentation is added and test requests are made locally
+- [ ] Developer docs updated
 
 ### Issue: didwebvh-server-py — OTel Instrumentation (Code)
 **Labels:** `phase-2` `instrumentation` `python` `didwebvh`
@@ -181,6 +266,23 @@ For detailed per-service Helm chart changes see [Helm Chart Assessments](Helm-Ch
 
 ## credo-ts
 
+### Issue: credo-ts — Local Development Setup
+**Labels:** `phase-2` `local-dev` `typescript` `credo`
+**Estimated Effort:** ~½h
+
+**Description:** Add the `grafana/otel-lgtm` observability stack to the local development environment so developers can validate credo-ts instrumentation locally before deploying to OpenShift. Because credo-ts is a library, the LGTM stack is added to the consuming application's docker-compose (or a standalone compose file in the credo-ts repo for integration testing). See [Local Development](Local-Development) for background.
+
+**Requirements:**
+- Add `grafana/otel-lgtm` service to the docker-compose used for local integration testing
+- Set `OTEL_EXPORTER_OTLP_ENDPOINT=http://lgtm:4318`, `OTEL_SERVICE_NAME=credo-ts`, `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`, `OTEL_TRACES_EXPORTER=otlp`, `OTEL_METRICS_EXPORTER=otlp` in the test environment
+- Update README or CONTRIBUTING with local observability instructions
+
+**Acceptance Criteria:**
+- [ ] LGTM stack starts alongside the integration test environment
+- [ ] Grafana accessible at `http://localhost:3000`
+- [ ] Traces from credo-ts operations visible in Tempo after instrumentation is added
+- [ ] Developer docs updated
+
 ### Issue: credo-ts — OTel Instrumentation (Code)
 **Labels:** `phase-2` `instrumentation` `typescript` `credo`
 **Estimated Effort:** ~2h
@@ -217,6 +319,23 @@ For detailed per-service Helm chart changes see [Helm Chart Assessments](Helm-Ch
 
 ## didcomm-mediator-credo
 
+### Issue: didcomm-mediator-credo — Local Development Setup
+**Labels:** `phase-2` `local-dev` `typescript` `mediator`
+**Estimated Effort:** ~½h
+
+**Description:** Add the `grafana/otel-lgtm` observability stack to the local docker-compose environment so developers can validate instrumentation locally before deploying to OpenShift. See [Local Development](Local-Development) for background.
+
+**Requirements:**
+- Add `grafana/otel-lgtm` service to `docker-compose.yml`
+- Add `OTEL_EXPORTER_OTLP_ENDPOINT=http://lgtm:4318`, `OTEL_SERVICE_NAME=didcomm-mediator-credo`, `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`, `OTEL_TRACES_EXPORTER=otlp`, `OTEL_METRICS_EXPORTER=otlp` to the mediator container in docker-compose
+- Update README or CONTRIBUTING with local observability instructions
+
+**Acceptance Criteria:**
+- [ ] `docker compose up` starts the LGTM stack alongside the service
+- [ ] Grafana accessible at `http://localhost:3000`
+- [ ] Traces visible in Tempo after instrumentation is added and test requests are made locally
+- [ ] Developer docs updated
+
 ### Issue: didcomm-mediator-credo — OTel Instrumentation (Code)
 **Labels:** `phase-2` `instrumentation` `typescript` `mediator`
 **Estimated Effort:** ~2.5h
@@ -249,6 +368,23 @@ For detailed per-service Helm chart changes see [Helm Chart Assessments](Helm-Ch
 ---
 
 ## bc-wallet-demo
+
+### Issue: bc-wallet-demo — Local Development Setup
+**Labels:** `phase-2` `local-dev` `typescript` `bc-wallet`
+**Estimated Effort:** ~½h
+
+**Description:** Add the `grafana/otel-lgtm` observability stack to the local docker-compose environment so developers can validate instrumentation locally before deploying to OpenShift. See [Local Development](Local-Development) for background.
+
+**Requirements:**
+- Add `grafana/otel-lgtm` service to `docker-compose.yml`
+- Add `OTEL_EXPORTER_OTLP_ENDPOINT=http://lgtm:4318`, `OTEL_SERVICE_NAME=bc-wallet-demo`, `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`, `OTEL_TRACES_EXPORTER=otlp`, `OTEL_METRICS_EXPORTER=otlp` to the server container in docker-compose
+- Update README or CONTRIBUTING with local observability instructions
+
+**Acceptance Criteria:**
+- [ ] `docker compose up` starts the LGTM stack alongside the service
+- [ ] Grafana accessible at `http://localhost:3000`
+- [ ] Traces visible in Tempo after instrumentation is added and test requests are made locally
+- [ ] Developer docs updated
 
 ### Issue: bc-wallet-demo — OTel Instrumentation (Code)
 **Labels:** `phase-2` `instrumentation` `typescript` `bc-wallet`

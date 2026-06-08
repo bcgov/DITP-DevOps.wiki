@@ -10,7 +10,7 @@ Covers infrastructure requirements, per-service instrumentation plans, and Helm 
 
 | Phase | Scope | Effort | Status |
 |---|---|---|---|
-| **Phase 1 — Infrastructure** | Deploy Tempo + Mimir via ArgoCD; update Alloy config; import dashboards | ~2–2.5 days | Planned |
+| **Phase 1 — Infrastructure** | Deploy Tempo + Mimir via ArgoCD; update Alloy config; import dashboards; validate end-to-end pipeline in dev | ~4–5 days | Planned |
 | **Phase 2 — Service Onboarding** | OTel auto-instrumentation + Helm chart updates for all 8 services | ~25h | Planned |
 | **Phase 3 — Profiling & RUM** | Pyroscope profiling + Faro RUM per service | ~26h | Planned |
 | **Phase 4 — Advanced Instrumentation** | Custom spans, DIDComm context propagation, wallet/crypto tracing | Ongoing | Blueprint only |
@@ -20,6 +20,7 @@ Covers infrastructure requirements, per-service instrumentation plans, and Helm 
 ## Pages
 
 - [Architecture & Infrastructure](Architecture-and-Infrastructure)
+- [Local Development](Local-Development)
 - [Phase 1 — Infrastructure Rollout](Phase-1-Infrastructure-Rollout)
 - [Phase 2 — Service Onboarding](Phase-2-Service-Onboarding)
 - [Phase 3 — Profiling & RUM](Phase-3-Profiling-and-RUM)

@@ -91,7 +91,7 @@ The SDK picks up `OTEL_*` env vars automatically. No code changes required to ge
 Use the `@opentelemetry/auto-instrumentations-node` package:
 
 ```bash
-npm install @opentelemetry/auto-instrumentations-node @opentelemetry/sdk-node @opentelemetry/exporter-trace-otlp-http
+npm install @opentelemetry/auto-instrumentations-node @opentelemetry/sdk-node @opentelemetry/exporter-trace-otlp-proto
 ```
 
 Launch with:

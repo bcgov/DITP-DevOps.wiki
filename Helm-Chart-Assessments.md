@@ -20,7 +20,7 @@ All charts implement this schema. Default values shown — all signals disabled 
 otel:
   enabled: false
   serviceName: ""
-  endpoint: "http://alloy:4317"    # gRPC; use :4318 for HTTP-only services
+  endpoint: "http://monitoring-collector-alloy:4318"    # http/protobuf; 4317 is available for gRPC
   tracesExporter: "otlp"           # OTEL_TRACES_EXPORTER
   metricsExporter: "otlp"          # OTEL_METRICS_EXPORTER
   # Python services only:
@@ -28,7 +28,7 @@ otel:
 
 pyroscope:
   enabled: false
-  serverAddress: "http://alloy:12347"
+  serverAddress: "http://monitoring-collector-alloy:12347"
 
 faro:                              # frontend services only
   enabled: false
@@ -38,6 +38,8 @@ faro:                              # frontend services only
     path: "/faro"
     upstreamUrl: ""
 ```
+
+**Note on transport:** the schema defaults to `http/protobuf` on 4318, but every Alloy also listens on 4317 for gRPC — see [Choosing a transport](Architecture-and-Infrastructure) before a service deviates.
 
 **Note on logs:** `OTEL_LOGS_EXPORTER` is intentionally **not** in this schema. Logs flow via pod stdout → Alloy scraping → Loki. `pythonLogCorrelation` / Node.js logging instrumentation injects `trace_id` into those existing log records — no separate log export pipeline needed.
 
@@ -81,7 +83,7 @@ acapy:
   otel:
     enabled: true
     serviceName: "traction-acapy"
-    endpoint: "http://alloy:4317"
+    endpoint: "http://monitoring-collector-alloy:4318"
     tracesExporter: "otlp"
     metricsExporter: "otlp"
     pythonLogCorrelation: "true"
@@ -103,6 +105,7 @@ This requires the dependency chart to implement the same schema natively.
 | didwebvh-server-py | didwebvh-server Deployment | Standard | Yes | ~20 min | ~30 min | Pending |
 | bc-wallet-demo | server + frontend | Multi-component | Yes | ~45 min | ~45 min | Pending |
 | credo-ts consuming service | consuming service host | Library | Yes (consumers) | TBD | TBD | Pending |
+| digital-trust-common-service | API + Worker Deployments (chart vendored in the service repo) | Multi-component | Yes (`apps/ui`, not yet deployed) | ~1.5h | ~1h | Assessed |
 
 ---
 
@@ -119,7 +122,7 @@ This requires the dependency chart to implement the same schema natively.
 otel:
   enabled: false
   serviceName: "acapy"
-  endpoint: "http://alloy:4317"
+  endpoint: "http://monitoring-collector-alloy:4318"
   tracesExporter: "otlp"
   metricsExporter: "otlp"
   pythonLogCorrelation: "true"
@@ -147,7 +150,7 @@ otel:
 ```yaml
 pyroscope:
   enabled: false
-  serverAddress: "http://alloy:12347"
+  serverAddress: "http://monitoring-collector-alloy:12347"
 ```
 
 `templates/deployment.yaml`:
@@ -171,7 +174,7 @@ pyroscope:
 otel:
   enabled: false
   serviceName: "vc-authn-oidc"
-  endpoint: "http://alloy:4317"
+  endpoint: "http://monitoring-collector-alloy:4318"
   tracesExporter: "otlp"
   metricsExporter: "otlp"
   pythonLogCorrelation: "true"
@@ -199,7 +202,7 @@ otel:
 ```yaml
 pyroscope:
   enabled: false
-  serverAddress: "http://alloy:12347"
+  serverAddress: "http://monitoring-collector-alloy:12347"
 ```
 
 `templates/deployment.yaml`:
@@ -223,7 +226,7 @@ pyroscope:
 otel:
   enabled: false
   serviceName: "endorser-service"
-  endpoint: "http://alloy:4317"
+  endpoint: "http://monitoring-collector-alloy:4318"
   tracesExporter: "otlp"
   metricsExporter: "otlp"
   pythonLogCorrelation: "true"
@@ -251,7 +254,7 @@ otel:
 ```yaml
 pyroscope:
   enabled: false
-  serverAddress: "http://alloy:12347"
+  serverAddress: "http://monitoring-collector-alloy:12347"
 ```
 
 `templates/api/deployment.yaml`:
@@ -266,7 +269,7 @@ pyroscope:
 
 ### didcomm-mediator-credo
 
-**Manages:** `didcomm-mediator-credo` Deployment (Node.js). Sub-chart: `common` (no action needed). No frontend; Faro not applicable. Uses HTTP OTLP (port 4318) due to existing Dockerfile constraints.
+**Manages:** `didcomm-mediator-credo` Deployment (Node.js). Sub-chart: `common` (no action needed). No frontend; Faro not applicable. Uses HTTP OTLP (port 4318) because the existing `apps/mediator/instrumentation.js` builds exporter URLs as `${endpoint}/v1/traces`, so gRPC would mean rewriting that file for no gain. (The separate problem that the OTel packages are missing from `apps/mediator/package.json` is covered by the Phase 2 code issue.)
 
 #### Phase 2 — OTel Helm Changes
 
@@ -275,7 +278,7 @@ pyroscope:
 otel:
   enabled: false
   serviceName: "didcomm-mediator-credo"
-  endpoint: "http://alloy:4318"    # HTTP, not gRPC
+  endpoint: "http://monitoring-collector-alloy:4318"
   tracesExporter: "otlp"
   metricsExporter: "otlp"
 ```
@@ -300,7 +303,7 @@ otel:
 ```yaml
 pyroscope:
   enabled: false
-  serverAddress: "http://alloy:12347"
+  serverAddress: "http://monitoring-collector-alloy:12347"
 ```
 
 `templates/deployment.yaml`:
@@ -323,7 +326,7 @@ pyroscope:
 ```yaml
 otel:
   enabled: false
-  endpoint: "http://alloy:4317"
+  endpoint: "http://monitoring-collector-alloy:4318"
   tracesExporter: "otlp"
   metricsExporter: "otlp"
   proxyServiceName: "traction-tenant-proxy"
@@ -361,7 +364,7 @@ otel:
 ```yaml
 pyroscope:
   enabled: false
-  serverAddress: "http://alloy:12347"
+  serverAddress: "http://monitoring-collector-alloy:12347"
 
 faro:
   enabled: false
@@ -412,3 +415,23 @@ The `tenant-ui` backend picks up `FRONTEND_*` env vars at runtime and serves the
 ### credo-ts consuming service
 
 *Assessment pending. Note: credo-ts is a library chart — instrumentation configuration may need to target consuming service charts rather than this chart directly.*
+---
+
+### digital-trust-common-service
+
+**Manages:** `digital-trust-common-service` API Deployment and an optional Worker Deployment (`worker.enabled`, currently `false` because `dist/worker.js` does not exist yet), both from the same image. Migrations run as a Helm hook Job. No sub-charts. The chart lives in the service repo at `charts/digital-trust-common-service`, so chart and code changes can land in one PR.
+
+**Config mechanism:** non-secret configuration is a `config:` map rendered into a ConfigMap and injected with `envFrom`; a generic `extraEnv` list also exists. OTel should still be a native `otel:` block rather than either of those, matching the rest of the phase.
+
+#### Phase 2 — OTel Helm Changes
+
+- `otel:` block in `values.yaml` per the shared schema, `enabled: false` by default, `serviceName` defaulting to the release fullname
+- Endpoint documented as `http://monitoring-collector-alloy:4318` — the Alloy release in the `4a9599-*` namespaces is named `monitoring-collector`, so the Service is not `alloy`
+- Env vars rendered in **both** `templates/deployment.yaml` and `templates/worker-deployment.yaml`, the Worker carrying its own `OTEL_SERVICE_NAME`
+- **NetworkPolicy egress rule for OTLP.** This chart is the only one in scope that ships its own egress policies (`egress-db`, `egress-keycloak`, `egress-dns`). Declaring any egress rule makes egress implicit-deny, so without an added rule the pods cannot reach Alloy and the exporter fails silently. Model it on the existing `networkPolicy.database` block.
+- `AGENTS.md` requires the same variables to reach `.env.example` and `docker-compose.yml` in the same change
+
+#### Phase 3 — Pyroscope / Faro Helm Changes
+
+- `pyroscope:` block, `PYROSCOPE_SERVER_ADDRESS` on both Deployments, and the egress rule extended to port 12347
+- `faro:` block is **blocked**: the SPA at `apps/ui` is not built into the production image and the chart has no UI Deployment, so there is nothing deployed to configure until IN-15 / #160 lands. The Faro code work (SDK plus the API's `/faro` proxy route) can proceed and be validated locally through Caddy.

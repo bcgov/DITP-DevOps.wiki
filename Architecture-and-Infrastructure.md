@@ -106,7 +106,7 @@ Browser SDK → /faro (same origin, app's own domain)
                     ↓
               Backend proxy route (Express / FastAPI)
                     ↓
-              http://alloy:12347 (in-cluster, local namespace)
+              http://monitoring-collector-alloy:12347 (in-cluster, local namespace)
                     ↓
               Alloy faro.receive_http
               ├── errors / events / Web Vitals → Loki
@@ -124,7 +124,7 @@ faro:
   proxy:
     enabled: false     # adds a /faro proxy route to the backend service
     path: "/faro"
-    upstreamUrl: ""    # e.g. http://alloy:12347 for in-cluster Alloy
+    upstreamUrl: ""    # e.g. http://monitoring-collector-alloy:12347 for in-cluster Alloy
 ```
 
 Teams who expose Alloy via an ingress Route set `faro.proxy.enabled: false` and point `faro.collectorUrl` at their public endpoint. Teams not using Faro leave everything `false`.
@@ -133,14 +133,14 @@ Teams who expose Alloy via an ingress Route set `faro.proxy.enabled: false` and 
 
 ## Environment Variable Conventions
 
-All services use standard OpenTelemetry environment variable names — no custom naming. Values are set per-deployment via Helm chart values to point at the local namespace Alloy service.
+All services use standard OpenTelemetry environment variable names — no custom naming. Values are set per-deployment via Helm chart values to point at the local namespace Alloy service. That Service is `monitoring-collector-alloy`: the Alloy chart is installed as the `monitoring-collector` release, and the chart name is appended to it.
 
 ```yaml
 # All services (Phase 2)
 - name: OTEL_SERVICE_NAME
   value: "<service-name>"
 - name: OTEL_EXPORTER_OTLP_ENDPOINT
-  value: "http://alloy:4317"        # gRPC; use :4318 for HTTP
+  value: "http://monitoring-collector-alloy:4318"        # http/protobuf; 4317 is available for gRPC
 - name: OTEL_TRACES_EXPORTER
   value: "otlp"
 - name: OTEL_METRICS_EXPORTER
@@ -152,7 +152,13 @@ All services use standard OpenTelemetry environment variable names — no custom
 
 # Phase 3
 - name: PYROSCOPE_SERVER_ADDRESS
-  value: "http://alloy:12347"
+  value: "http://monitoring-collector-alloy:12347"
 ```
 
 `OTEL_TRACES_EXPORTER` and `OTEL_METRICS_EXPORTER` activate both signals over the same OTLP connection. The log signal (`OTEL_LOGS_EXPORTER`) is intentionally **not** set — logs are collected via pod stdout scraping, not OTLP push. `OTEL_PYTHON_LOG_CORRELATION` injects `trace_id` / `span_id` into existing Python log records so Grafana can link Loki entries to Tempo traces; the Node.js equivalent is achieved via `@opentelemetry/instrumentation-pino` or `-winston` depending on the logging library in use.
+
+### Choosing a transport
+
+Every Alloy listens on both 4317 (gRPC) and 4318 (HTTP), so either transport reaches the collector and the choice is the service's to make. `http/protobuf` on 4318 is the default for DITP services: it is the protocol the OpenTelemetry specification recommends as the default, it is what Grafana's own hosted OTLP ingest accepts, and it needs only one port opened in a NetworkPolicy egress rule. gRPC on 4317 is equally supported and is a defensible choice for a service exporting at high volume, where the persistent HTTP/2 connection costs less per batch.
+
+The one transport to avoid is OTLP/JSON. In JavaScript the encoding is decided by the package you import — `@opentelemetry/exporter-*-otlp-http` sends JSON, `-proto` sends protobuf — and setting `OTEL_EXPORTER_OTLP_PROTOCOL` does **not** override that when the exporter is constructed in code. JSON payloads are several times larger for no benefit beyond being readable on the wire. Python has no JSON exporter, so Python services are unaffected and the env var behaves as expected there.

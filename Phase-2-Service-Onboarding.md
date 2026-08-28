@@ -1,8 +1,10 @@
-OTel auto-instrumentation for all 8 services, enabling distributed tracing and application-level metrics (request rate, error rate, latency) for each service. Each service has two issues: **code changes** (instrumentation library setup) and **Helm chart changes** (environment variable injection). Services are independent and can be done in any order.
+OTel auto-instrumentation for the 8 deployed services, enabling distributed tracing and application-level metrics (request rate, error rate, latency) for each service. Each service has three issues: **local development setup** (the `grafana/otel-lgtm` stack), **code changes** (instrumentation library setup) and **Helm chart changes** (environment variable injection). Services are independent and can be done in any order.
 
 Both signals — traces and metrics — are exported via the same OTLP connection to Alloy. Alloy routes traces → Tempo and metrics → Mimir. Logs are **not** exported via OTLP; they continue via stdout → Alloy scraping → Loki. OTel log correlation (trace_id injection into stdout logs) is enabled via `OTEL_PYTHON_LOG_CORRELATION=true` (Python) or the appropriate Node.js logging instrumentation.
 
-**Total estimated effort:** ~29h across all 8 services (includes ~½h local dev setup per service)
+**Total estimated effort:** ~33h across the 8 deployed services (includes ~½h local dev setup per service)
+
+**Not covered here:** `credo-ts` is a library, not a deployed service, so there is no pod to instrument. Its consumers — `didcomm-mediator-credo` and `bc-wallet-demo` — carry the instrumentation and have their own sections below.
 **Recommended starting points:** `acapy-agent` and `traction`
 
 For detailed per-service Helm chart changes see [Helm Chart Assessments](Helm-Chart-Assessments).
@@ -197,7 +199,7 @@ Use Helm's `global:` section so shared OTel settings are declared once and casca
 
 **Requirements:**
 
-- **tenant-ui:** Add `@opentelemetry/sdk-node`, `@opentelemetry/auto-instrumentations-node`, `@opentelemetry/sdk-metrics`, `@opentelemetry/exporter-trace-otlp-http`, `@opentelemetry/exporter-metrics-otlp-http`; create `src/tracing.ts` with `NodeSDK` configured with both trace and metric exporters using the HTTP/protobuf exporters (port 4318, matching all other services — do **not** use gRPC exporters); import as the first line of `src/index.ts` before Express initializes
+- **tenant-ui:** Add `@opentelemetry/sdk-node`, `@opentelemetry/auto-instrumentations-node`, `@opentelemetry/sdk-metrics`, `@opentelemetry/exporter-trace-otlp-proto`, `@opentelemetry/exporter-metrics-otlp-proto`; create `src/tracing.ts` with `NodeSDK` configured with both trace and metric exporters using the `http/protobuf` exporters on port 4318 — the default for this phase, see [Choosing a transport](Architecture-and-Infrastructure); import as the first line of `src/index.ts` before Express initializes
 
 **Acceptance Criteria:**
 
@@ -410,7 +412,7 @@ Use Helm's `global:` section so shared OTel settings are declared once and casca
 **Requirements:**
 
 - Add all required OTel packages to `apps/mediator/package.json` as proper `dependencies`:
-  `@opentelemetry/api`, `@opentelemetry/sdk-node`, `@opentelemetry/auto-instrumentations-node`, `@opentelemetry/exporter-trace-otlp-http`, `@opentelemetry/exporter-metrics-otlp-http`, `@opentelemetry/exporter-prometheus`, `@opentelemetry/sdk-metrics`, `@opentelemetry/resources`, `@opentelemetry/semantic-conventions`
+  `@opentelemetry/api`, `@opentelemetry/sdk-node`, `@opentelemetry/auto-instrumentations-node`, `@opentelemetry/exporter-trace-otlp-proto`, `@opentelemetry/exporter-metrics-otlp-proto`, `@opentelemetry/exporter-prometheus`, `@opentelemetry/sdk-metrics`, `@opentelemetry/resources`, `@opentelemetry/semantic-conventions`
 - Update the main `Dockerfile` to copy `apps/mediator/instrumentation.js` into the final image and set `NODE_OPTIONS="--require /app/instrumentation.js"` (or pass `--require` in the entrypoint)
 - `Dockerfile.observability` can be removed or kept as a reference — its `NODE_PATH` workaround is no longer needed once deps are in `package.json`
 
@@ -482,12 +484,12 @@ Use Helm's `global:` section so shared OTel settings are declared once and casca
 - Create `server/src/instrumentation.ts`:
   - Use `NodeSDK` with `getNodeAutoInstrumentations()` — this covers HTTP, Express, and MongoDB driver spans automatically
   - Add `MongooseInstrumentation` from `@opentelemetry/instrumentation-mongoose` explicitly for ODM-level spans (not included in `auto-instrumentations-node`)
-  - Add `PeriodicExportingMetricReader` with `OTLPMetricExporter` from `@opentelemetry/exporter-metrics-otlp-http`
-  - Use `OTLPTraceExporter` from `@opentelemetry/exporter-trace-otlp-http`
+  - Add `PeriodicExportingMetricReader` with `OTLPMetricExporter` from `@opentelemetry/exporter-metrics-otlp-proto`
+  - Use `OTLPTraceExporter` from `@opentelemetry/exporter-trace-otlp-proto`
   - Read config from `OTEL_ENABLED`, `OTEL_SERVICE_NAME`, `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_TRACES_EXPORTER`, `OTEL_METRICS_EXPORTER`; no-op when disabled
 - Import as the **first line** of `server/src/index.ts` (before Express and mongoose initialization)
 - Add required packages to `server/package.json`:
-  `@opentelemetry/api`, `@opentelemetry/sdk-node`, `@opentelemetry/auto-instrumentations-node`, `@opentelemetry/exporter-trace-otlp-http`, `@opentelemetry/exporter-metrics-otlp-http`, `@opentelemetry/sdk-metrics`, `@opentelemetry/instrumentation-mongoose`
+  `@opentelemetry/api`, `@opentelemetry/sdk-node`, `@opentelemetry/auto-instrumentations-node`, `@opentelemetry/exporter-trace-otlp-proto`, `@opentelemetry/exporter-metrics-otlp-proto`, `@opentelemetry/sdk-metrics`, `@opentelemetry/instrumentation-mongoose`
 - Do NOT add `@opentelemetry/instrumentation-mongodb` separately — it is already included in `auto-instrumentations-node` and adding it again creates duplicate spans
 
 **Acceptance Criteria:**
@@ -514,3 +516,90 @@ Use Helm's `global:` section so shared OTel settings are declared once and casca
 - [ ] Setting `global.otel.enabled: true` and `global.otel.endpoint` in the gitops `values.yaml` results in correct env vars in the deployed pod
 - [ ] Traces appear in Tempo after deployment
 - [ ] HTTP metrics appear in Mimir after deployment
+
+---
+
+## digital-trust-common-service
+
+### Issue: digital-trust-common-service — Local Development Setup
+**Labels:** `phase-2` `local-dev` `typescript` `nestjs` `common-service`
+**Estimated Effort:** ~½h
+
+**Description:** Add the `grafana/otel-lgtm` observability stack to the local docker-compose environment so developers can validate instrumentation locally before deploying to OpenShift. See [Local Development](Local-Development) for background.
+
+**Context:** The local stack is fully compose-based (`docker-compose.yml` at the repo root). It declares no `networks:` block, so Compose's default network applies and `http://lgtm:4318` resolves from the `app` service. Two details differ from every other service in this phase: the `app` service publishes `3000:3000`, which collides with the Grafana UI inside `grafana/otel-lgtm`; and `app` takes its configuration from `env_file: .env` alone — it has no inline `environment:` block — so the OTEL variables belong in `.env.example`.
+
+**Requirements:**
+
+- Add a `grafana/otel-lgtm` service to `docker-compose.yml` as `lgtm`, publishing `3001:3000` (Grafana), `4317:4317` and `4318:4318`
+  - Do **not** publish Grafana on 3000 — the `app` service already holds that port
+  - Leave it unprofiled so it starts with a plain `docker compose up`
+- Add the OTEL variables to `.env.example`:
+  - `OTEL_ENABLED=true`
+  - `OTEL_EXPORTER_OTLP_ENDPOINT=http://lgtm:4318`
+  - `OTEL_SERVICE_NAME=digital-trust-common-service`
+  - `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`
+  - `OTEL_TRACES_EXPORTER=otlp`
+  - `OTEL_METRICS_EXPORTER=otlp`
+  - Document that running the app on the host (`npm run start:dev`) needs `http://localhost:4318` instead
+- Update `docs/DEVELOPER.md` with local observability instructions
+
+**Acceptance Criteria:**
+
+- [ ] `docker compose up` starts LGTM alongside `app` and `db` with no port conflict
+- [ ] Grafana accessible at `http://localhost:3001`
+- [ ] Traces visible in Tempo once instrumentation is added and requests are made through Caddy or directly to `http://localhost:3000`
+- [ ] Developer docs updated
+
+### Issue: digital-trust-common-service — OTel Instrumentation (Code)
+**Labels:** `phase-2` `instrumentation` `typescript` `nestjs` `common-service`
+**Estimated Effort:** ~2.5h
+
+**Description:** Add OTel auto-instrumentation to the NestJS API, covering HTTP endpoints, NestJS handlers and PostgreSQL queries, plus application metrics.
+
+**Context:** NestJS 11 on `@nestjs/platform-express`; entry point `apps/digital-trust-common-service/src/main.ts`. Persistence is TypeORM over `pg`, and the job queue is `pg-boss`, which uses the same `pg` driver — one `pg` instrumentation covers both. The repository has no telemetry dependencies today, so this is greenfield. A Worker entry point (`dist/worker.js`) is referenced by the Helm chart but does not exist yet; when it lands it must import the same telemetry module first.
+
+**Requirements:**
+
+- Add to `package.json` dependencies: `@opentelemetry/api`, `@opentelemetry/sdk-node`, `@opentelemetry/auto-instrumentations-node`, `@opentelemetry/sdk-metrics`, `@opentelemetry/exporter-trace-otlp-proto`, `@opentelemetry/exporter-metrics-otlp-proto`
+- Create `libs/common/src/telemetry/tracing.ts`:
+  - `NodeSDK` with `getNodeAutoInstrumentations()` — this covers `http`, `express`, `nestjs-core` and `pg` (TypeORM and pg-boss both ride on `pg`)
+  - `OTLPTraceExporter` plus a `PeriodicExportingMetricReader` with `OTLPMetricExporter`, both from the **proto** (`http/protobuf`) packages on port 4318, the default for this phase; Alloy also accepts gRPC on 4317 if a service has cause to prefer it
+  - Read `OTEL_ENABLED`, `OTEL_SERVICE_NAME`, `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_TRACES_EXPORTER`, `OTEL_METRICS_EXPORTER`; no-op when disabled so tests and CI are unaffected
+  - Flush on shutdown alongside the existing `enableShutdownHooks()` and shutdown coordinator, so spans in flight are not lost on SIGTERM
+- Import it as the **first import** of `apps/digital-trust-common-service/src/main.ts`, above `NestFactory` — the SDK must patch `http` and `pg` before Nest resolves the module graph
+  - The repo runs `eslint-plugin-import`; add the `import/order` exception on that line so `npm run lint` cannot reorder it and silently disable tracing
+- Do not add `@opentelemetry/instrumentation-pg` or `-express` separately — both are already in `auto-instrumentations-node`, and adding them again produces duplicate spans
+
+**Acceptance Criteria:**
+
+- [ ] Inbound HTTP requests to the API generate trace spans visible in Tempo
+- [ ] NestJS controller/handler spans appear as children of the HTTP span
+- [ ] TypeORM and pg-boss queries appear as `pg` child spans
+- [ ] HTTP RED metrics (`http.server.request.duration`) appear in Mimir
+- [ ] With `OTEL_ENABLED` unset or false, the app starts and attempts no exporter connections
+- [ ] `npm run lint:ci`, `npm run build` and `npm test` all pass
+
+### Issue: digital-trust-common-service — Helm Chart Updates
+**Labels:** `phase-2` `helm` `common-service`
+**Estimated Effort:** ~1.5h
+
+**Context:** The chart is vendored in the service repo at `charts/digital-trust-common-service`. Non-secret configuration is rendered into a ConfigMap from the `config:` map in `values.yaml` and injected with `envFrom`; a generic `extraEnv` list also exists. Two constraints are specific to this chart. `AGENTS.md` requires that a new configuration variable reach `.env.example`, `docker-compose.yml`, the Helm values **and both** `templates/deployment.yaml` and `templates/worker-deployment.yaml` in the same change. And the chart ships explicit egress NetworkPolicies (`egress-db`, `egress-keycloak`, `egress-dns`) — because declaring any egress rule makes egress implicit-deny, OTLP traffic to Alloy needs its own rule or the instrumentation will look correct and export nothing.
+
+**Requirements:**
+
+- Add a native `otel:` section to `values.yaml` implementing the [shared schema](Helm-Chart-Assessments) (`enabled`, `serviceName`, `endpoint`, `protocol`, `tracesExporter`, `metricsExporter`), defaulting to `enabled: false` with `serviceName` falling back to the release fullname
+  - Document the endpoint as `http://monitoring-collector-alloy:4318` — the Alloy release in the `4a9599-*` namespaces is named `monitoring-collector`, so the Service is `monitoring-collector-alloy`, not `alloy`
+  - Configure OTel natively rather than through `config:` or `extraEnv`, matching every other chart in this phase
+- Render the OTEL env vars conditionally in **both** `templates/deployment.yaml` and `templates/worker-deployment.yaml` when `otel.enabled` is true, giving the Worker its own `OTEL_SERVICE_NAME` (e.g. `<fullname>-worker`) so the two report separately
+- Add a `networkPolicy.otel` block with an egress rule letting the API and Worker pods reach the Alloy pod on 4317/4318, shaped like the existing `networkPolicy.database` block (`podSelector` / `namespaceSelector`, empty by default)
+- Mirror the new variables into `.env.example` and `docker-compose.yml`, and add per-environment values to `values-dev.yaml`, `values-test.yaml` and `values-prod.yaml`
+- Add a `helm unittest` case under `charts/digital-trust-common-service/tests/` asserting the env vars render on both Deployments when enabled and are absent when disabled
+
+**Acceptance Criteria:**
+
+- [ ] `otel.enabled: true` plus `otel.endpoint` produces the correct env vars in both the API pod and the Worker pod
+- [ ] `otel.enabled: false` renders no OTEL env vars and no extra NetworkPolicy
+- [ ] The OTLP egress NetworkPolicy is present when enabled, and traces from a deployed pod actually arrive in Tempo
+- [ ] HTTP metrics appear in Mimir after deployment
+- [ ] `helm unittest` and the chart CI checks pass

@@ -1,4 +1,4 @@
-Each service is an independent unit of work. Pyroscope applies to all 8 services. Faro applies to the 5 services with browser-facing frontends.
+Each service is an independent unit of work. Pyroscope applies to the 8 deployed services. Faro applies to the 5 with browser-facing frontends, plus `credo-ts` through the services that consume it.
 
 Each service has separate issues for code changes and Helm chart changes.
 
@@ -193,9 +193,33 @@ https://github.com/bcgov/DITP-DevOps/issues/339
 
 ---
 
+## digital-trust-common-service
+
+### Issue: digital-trust-common-service — Pyroscope Profiling (Code)
+**Labels:** `phase-3` `profiling` `typescript` `nestjs` `common-service`
+**Estimated Effort:** ~2h
+
+**Requirements:** Add `@pyroscope/nodejs`; initialize with `Pyroscope.init({ serverAddress, appName })` and `Pyroscope.start()` in the same telemetry module as the OTel SDK (`libs/common/src/telemetry/`), gated on `PYROSCOPE_ENABLED`. The Worker takes its own `appName` once `dist/worker.js` exists.
+
+**Acceptance Criteria:**
+- [ ] Profiling data for `digital-trust-common-service` visible in Pyroscope
+- [ ] Worker profiles reported separately from the API once the Worker is enabled
+
+### Issue: digital-trust-common-service — Pyroscope Helm Chart Updates
+**Labels:** `phase-3` `helm` `profiling` `common-service`
+**Estimated Effort:** ~30min
+
+**Requirements:** Add the shared `pyroscope:` block to `values.yaml`; render `PYROSCOPE_SERVER_ADDRESS` on both the API and Worker Deployments; extend the OTLP egress NetworkPolicy to cover port 12347, since egress on this chart is implicit-deny.
+
+**Acceptance Criteria:**
+- [ ] `PYROSCOPE_SERVER_ADDRESS` present in both deployed pods
+- [ ] Egress to Alloy on 12347 allowed by NetworkPolicy
+
+---
+
 # Faro Real User Monitoring
 
-Applies to: traction, acapy-vc-authn-oidc, didwebvh-server-py, credo-ts, bc-wallet-demo.
+Applies to: traction, acapy-vc-authn-oidc, didwebvh-server-py, credo-ts, bc-wallet-demo, digital-trust-common-service.
 
 Each service requires a backend proxy route (code) and opt-in Helm chart values. See [Architecture & Infrastructure](Architecture-and-Infrastructure) for the Faro collection pattern and Helm values design.
 
@@ -209,7 +233,7 @@ Each service requires a backend proxy route (code) and opt-in Helm chart values.
 
 **Requirements:**
 - Add `@grafana/faro-web-sdk`, `@grafana/faro-web-tracing` to the frontend workspace
-- Add Express proxy route (`POST /faro`) in tenant-ui that forwards browser payloads to `http://alloy:12347`
+- Add Express proxy route (`POST /faro`) in tenant-ui that forwards browser payloads to `http://monitoring-collector-alloy:12347`
 - Initialize Faro in Vue's `main.ts` inside `loadApp()`, pointing `collectorUrl` at the app's own `/faro` path
 
 **Acceptance Criteria:**
@@ -237,7 +261,7 @@ Each service requires a backend proxy route (code) and opt-in Helm chart values.
 **Estimated Effort:** ~4h
 
 **Requirements:**
-- Add FastAPI proxy route (`POST /faro`) forwarding browser payloads to `http://alloy:12347`
+- Add FastAPI proxy route (`POST /faro`) forwarding browser payloads to `http://monitoring-collector-alloy:12347`
 - Create Nuxt 3 client plugin `faro.client.ts` pointing `collectorUrl` at the app's own `/faro` path
 - Inject Faro CDN script tag into Jinja2 templates (e.g. `verified_credentials.html`)
 
@@ -265,7 +289,7 @@ Each service requires a backend proxy route (code) and opt-in Helm chart values.
 **Estimated Effort:** ~2h
 
 **Requirements:**
-- Add FastAPI proxy route (`POST /faro`) forwarding browser payloads to `http://alloy:12347`
+- Add FastAPI proxy route (`POST /faro`) forwarding browser payloads to `http://monitoring-collector-alloy:12347`
 - Inject Faro Web SDK initialization script tag into `server/app/templates/components/head.jinja`
 - Pass `collectorUrl` via `server/config.py` from environment
 
@@ -318,7 +342,7 @@ Each service requires a backend proxy route (code) and opt-in Helm chart values.
 **Estimated Effort:** ~4h
 
 **Requirements:**
-- Add Express proxy route (`POST /faro`) on backend server forwarding to `http://alloy:12347`
+- Add Express proxy route (`POST /faro`) on backend server forwarding to `http://monitoring-collector-alloy:12347`
 - Add `@grafana/faro-web-sdk`, `@grafana/faro-web-tracing` to frontend workspace
 - Initialize Faro in `frontend/src/index.tsx` before `createRoot`, pointing `collectorUrl` at the app's own `/faro` path
 
@@ -339,6 +363,42 @@ Each service requires a backend proxy route (code) and opt-in Helm chart values.
 
 ---
 
+## digital-trust-common-service
+
+### Issue: digital-trust-common-service — Faro RUM (Code)
+**Labels:** `phase-3` `faro` `rum` `react` `common-service`
+**Estimated Effort:** ~3h
+
+**Context:** The admin UI is a Vite + React SPA at `apps/ui` (entry `apps/ui/src/main.tsx`), talking to the API through axios. In local development Caddy serves the SPA and the API on one origin (`app.localhost`), mirroring the intended production topology (IN-15 / #160). **The SPA is not deployed today** — the production image builds only the NestJS app and the chart has no UI Deployment — so this work can be written and validated locally, but end-to-end validation in OpenShift is blocked until the SPA is served.
+
+**Requirements:**
+- Add `@grafana/faro-web-sdk` and `@grafana/faro-web-tracing` to `apps/ui/package.json`
+- Initialize Faro in `apps/ui/src/main.tsx` before `createRoot(...).render(...)`, reading the collector URL from a build-time `VITE_FARO_COLLECTOR_URL` and no-opping when it is empty
+- Add a NestJS proxy route (`POST /faro`) in the API that forwards browser payloads to `http://monitoring-collector-alloy:12347`, so no Alloy endpoint is ever exposed publicly — the same-origin topology means the SPA posts to its own `/faro` path
+- Exclude the proxy route from the auth guards and from the audit interceptor
+- Extend the chart's OTLP egress NetworkPolicy to allow the API pod to reach Alloy on 12347
+
+**Acceptance Criteria:**
+- [ ] Browser errors and Web Vitals appear in Loki as structured log entries
+- [ ] Browser-side traces (XHR/fetch spans) appear in Tempo, linked to backend API spans
+- [ ] Proxy route forwards without CORS errors in the browser console
+- [ ] With `VITE_FARO_COLLECTOR_URL` unset the SPA loads and makes no Faro network calls
+
+### Issue: digital-trust-common-service — Faro Helm Chart Updates
+**Labels:** `phase-3` `helm` `faro` `common-service`
+**Estimated Effort:** ~30min
+
+**Blocked on:** the SPA being built into the image and served in OpenShift (IN-15 / #160). Until then there is no deployed frontend to configure.
+
+**Requirements:** Add the shared `faro:` block (`enabled`, `collectorUrl`, `proxy.enabled`, `proxy.path`, `proxy.upstreamUrl`) to `values.yaml`; inject the collector URL into the SPA build; activate the proxy route when `faro.proxy.enabled` is true.
+
+**Acceptance Criteria:**
+- [ ] `faro.enabled: false` by default — no change to existing deployments
+- [ ] Faro collector URL injected into the React bundle when enabled
+- [ ] Proxy route activated when `faro.proxy.enabled: true`
+
+---
+
 ## Issue: Phase 3 Infrastructure Validation (dev only)
 
 **Estimated Effort:** ~½ day
@@ -353,7 +413,7 @@ Unlike Phase 1, there is no synthetic profiling data generator equivalent to `te
 
 - Confirm Pyroscope is running and healthy in `ca7f8f-dev` (query the `/ready` endpoint)
 - Confirm Pyroscope is reachable from within the namespace (e.g. from a debug pod)
-- Send a minimal test payload to Alloy's Faro receiver endpoint (`http://alloy:12347/collect`) and confirm it is accepted (HTTP 200)
+- Send a minimal test payload to Alloy's Faro receiver endpoint (`http://monitoring-collector-alloy:12347/collect`) and confirm it is accepted (HTTP 200)
 - Confirm the test Faro payload appears as a log entry in Loki (dev)
 - Resolve any RBAC, network policy, or Alloy pipeline issues before proceeding
 

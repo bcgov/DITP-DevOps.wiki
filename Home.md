@@ -10,9 +10,9 @@ Covers infrastructure requirements, per-service instrumentation plans, and Helm 
 
 | Phase | Scope | Effort | Status |
 |---|---|---|---|
-| **Phase 1 — Infrastructure** | Deploy Tempo + Mimir via ArgoCD; update Alloy config; import dashboards; validate end-to-end pipeline in dev | ~4–5 days | Planned |
-| **Phase 2 — Service Onboarding** | OTel auto-instrumentation + Helm chart updates for all 8 services | ~25h | Planned |
-| **Phase 3 — Profiling & RUM** | Pyroscope profiling + Faro RUM per service | ~26h | Planned |
+| **Phase 1 — Infrastructure** | Deploy Tempo + Mimir via ArgoCD; update Alloy config; import dashboards; validate end-to-end pipeline in dev | ~4–5 days | Done |
+| **Phase 2 — Service Onboarding** | OTel auto-instrumentation + Helm chart updates for the 8 deployed services | ~33h | Tickets filed, not started |
+| **Phase 3 — Profiling & RUM** | Pyroscope profiling + Faro RUM per service | ~27h | Pyroscope deployed; service work not started |
 | **Phase 4 — Advanced Instrumentation** | Custom spans, DIDComm context propagation, wallet/crypto tracing | Ongoing | Blueprint only |
 
 ---
@@ -38,6 +38,9 @@ Covers infrastructure requirements, per-service instrumentation plans, and Helm 
 | bcgov/traction | Node.js / Python / Vue 3 | Yes |
 | acapy-endorser-service | Python / FastAPI | No |
 | didwebvh-server-py | Python / FastAPI / Jinja2 | Yes |
-| credo-ts | TypeScript / Node.js | Yes (consumers) |
+| credo-ts | TypeScript / Node.js (library) | Yes (consumers) |
 | didcomm-mediator-credo | TypeScript / Node.js | No |
 | bc-wallet-demo | TypeScript / React / Node.js | Yes |
+| digital-trust-common-service | NestJS / TypeScript / React | Yes |
+
+`credo-ts` is a library rather than a deployed service — it has no pod of its own, so instrumentation lands in the services that consume it (`didcomm-mediator-credo`, `bc-wallet-demo`). Phase 2 therefore covers the 8 deployed services, and Phases 3 and 4 treat credo-ts the same way, targeting consuming service charts.

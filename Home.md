@@ -17,7 +17,11 @@ Covers infrastructure requirements, per-service instrumentation plans, and Helm 
 
 ---
 
-## Pages
+## Wiki Sections
+
+### Observability Strategy
+
+Documentation for the DITP observability architecture, telemetry pipelines, and service onboarding ([issue #330](https://github.com/bcgov/DITP-DevOps/issues/330)).
 
 - [Architecture & Infrastructure](Architecture-and-Infrastructure)
 - [Local Development](Local-Development)
@@ -26,6 +30,13 @@ Covers infrastructure requirements, per-service instrumentation plans, and Helm 
 - [Phase 3 — Profiling & RUM](Phase-3-Profiling-and-RUM)
 - [Phase 4 — Advanced Instrumentation](Phase-4-Advanced-Instrumentation)
 - [Helm Chart Assessments](Helm-Chart-Assessments)
+
+### Operations & Runbooks
+
+Central archive for operational procedures, database migrations, maintenance playbooks, and disaster recovery runbooks.
+
+- **[Runbook Archive](Runbooks)** — Central catalog, archiving guidelines, and template for DITP operations runbooks
+- **[Mediator to Crunchy PostgreSQL Migration](Runbook-Mediator-Crunchy-Migration)** — Production database migration runbook for `didcomm-mediator-credo` (`4a9599-prod`)
 
 ---
 
